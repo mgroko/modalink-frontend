@@ -124,8 +124,8 @@ let controlador = null;
 
 /*
  * Buscador de requerimientos de actividad para UC-31. El endpoint devuelve
- * todos los requerimientos del proyecto: el filtro por texto y el descarte de
- * actividades canceladas/finalizadas se resuelve acá.
+ * sólo los requerimientos invitables (actividad Pendiente/En curso y con cupo
+ * disponible); el filtro por texto se resuelve acá.
  */
 export default {
   name: "BuscadorRequerimientoActividad",
@@ -383,7 +383,7 @@ export default {
       try {
         const response = await proyectoService.buscarRequerimientosActividad(
           this.idProyecto,
-          { todos: true },
+          { todos: true, soloInvitables: true },
           controlador.signal
         );
         if (corrida !== this.idCarga) return;
