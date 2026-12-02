@@ -836,7 +836,8 @@ const proyectoService = {
    *   idsHabilidades?: Array<number|string>,
    *   page?: number,
    *   size?: number,
-   *   todos?: boolean
+   *   todos?: boolean,
+   *   soloInvitables?: boolean
    * }} [params]
    * @param {AbortSignal} [signal]
    * @returns {Promise<{data: {
@@ -852,7 +853,10 @@ const proyectoService = {
    *     idProyecto: number,
    *     nombreProyecto: string,
    *     caracteristicas: Array<object>,
-   *     habilidades: Array<number|object|string>
+   *     habilidades: Array<number|object|string>,
+   *     cubiertos: number,
+   *     faltantes: number,
+   *     satisfecho: boolean
    *   }>,
    *   paginaActual: number,
    *   tamanoPagina: number,
@@ -875,6 +879,7 @@ const proyectoService = {
       page: todos ? undefined : params.page ?? 0,
       size: todos ? undefined : params.size ?? 20,
       todos: todos ? true : undefined,
+      soloInvitables: params.soloInvitables === true ? true : undefined,
     });
 
     return http.get(

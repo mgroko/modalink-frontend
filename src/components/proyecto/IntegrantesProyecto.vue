@@ -115,9 +115,6 @@
             </span>
             <span v-if="miembro.idRequerimientoGral != null">
               {{ miembro.nombreProfesionRequerimiento || "Requerimiento general" }}
-              <span class="miembro-fila__requerimiento-id">
-                #{{ miembro.idRequerimientoGral }}
-              </span>
             </span>
             <span v-else>Sin requerimiento general</span>
           </p>
@@ -940,11 +937,6 @@ export default {
   font-size: 0.95rem;
 }
 
-.miembro-fila__requerimiento-id {
-  color: var(--color-text-soft, var(--color-text-muted));
-  font-size: 0.7rem;
-  font-weight: 600;
-}
 
 .miembro-fila__chip {
   flex: 0 0 auto;

@@ -111,17 +111,28 @@ export function motivoNoInvitable(proyecto) {
 }
 
 /**
- * ¿El requerimiento pertenece a una actividad que admite invitaciones?
- * Si el backend no envía `estadoActividad`, no se descarta para no ocultar
- * datos válidos por una respuesta antigua.
+ * ¿El requerimiento de actividad admite una invitación?
+ *
+ * Descarta los requerimientos de actividades cerradas y los que ya tienen el
+ * cupo cubierto. Si el backend no envía los datos de cupo, no se descarta para
+ * no ocultar datos válidos por una respuesta antigua.
  * @param {object|null|undefined} requerimiento
  * @returns {boolean}
  */
 export function requerimientoAdmiteInvitacion(requerimiento) {
   if (!requerimiento || requerimiento.idRequerimiento == null) return false;
+
   const estado = normalizarEstadoActividad(requerimiento.estadoActividad);
-  if (!estado) return true;
-  return ESTADOS_ACTIVIDAD_INVITABLES.includes(estado);
+  if (estado && !ESTADOS_ACTIVIDAD_INVITABLES.includes(estado)) return false;
+
+  if (requerimiento.satisfecho === true) return false;
+
+  if (requerimiento.faltantes != null) {
+    const faltantes = Number(requerimiento.faltantes);
+    if (Number.isFinite(faltantes) && faltantes <= 0) return false;
+  }
+
+  return true;
 }
 
 /**
@@ -192,12 +203,17 @@ export function normalizarRequerimientoGeneral(item) {
  *   idProyecto: number|null,
  *   nombreProyecto: string|null,
  *   caracteristicas: Array<object|string>,
- *   habilidades: Array<object|string>
+ *   habilidades: Array<object|string>,
+ *   cubiertos: number|null,
+ *   faltantes: number|null,
+ *   satisfecho: boolean
  * }}
  */
 export function normalizarRequerimientoActividad(item) {
   const dato = item && typeof item === "object" ? item : {};
   const cantidad = Number(dato.cantidad);
+  const cubiertos = dato.cubiertos == null ? null : Number(dato.cubiertos);
+  const faltantes = dato.faltantes == null ? null : Number(dato.faltantes);
 
   return {
     idRequerimiento: dato.idRequerimiento ?? null,
@@ -214,6 +230,9 @@ export function normalizarRequerimientoActividad(item) {
       ? dato.caracteristicas
       : [],
     habilidades: Array.isArray(dato.habilidades) ? dato.habilidades : [],
+    cubiertos: Number.isFinite(cubiertos) ? cubiertos : null,
+    faltantes: Number.isFinite(faltantes) ? faltantes : null,
+    satisfecho: dato.satisfecho === true,
   };
 }
 
