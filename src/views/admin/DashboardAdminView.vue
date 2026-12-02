@@ -5,7 +5,24 @@
         <h1>Panel de administración</h1>
         <p>Resumen de la actividad de ModaLink.</p>
       </div>
+      <button
+        type="button"
+        class="dashboard-admin__print"
+        :disabled="imprimiendoReporte"
+        title="Abre el reporte PDF en una pestaña para imprimirlo"
+        @click="imprimirReporte"
+      >
+        <span class="material-symbols-outlined" aria-hidden="true">print</span>
+        {{ imprimiendoReporte ? "Generando reporte..." : "Imprimir reporte" }}
+      </button>
     </header>
+
+    <div v-if="errorReporte" class="dashboard-admin__alert" role="alert">
+      {{ mensajeReporte }}
+    </div>
+    <p v-else-if="mensajeReporte" class="dashboard-admin__notice" role="status">
+      {{ mensajeReporte }}
+    </p>
 
     <div v-if="errorMessage" class="dashboard-admin__alert">
       <span>{{ errorMessage }}</span>
@@ -123,6 +140,11 @@
 <script>
 import { Chart, BarController, BarElement, CategoryScale, LinearScale, Tooltip } from "chart.js";
 import adminService from "../../services/adminService";
+import {
+  mensajeErrorDescarga,
+  nombreDesdeContentDisposition,
+  descargarBlob,
+} from "../../utils/descargas";
 
 Chart.register(BarController, BarElement, CategoryScale, LinearScale, Tooltip);
 
@@ -135,6 +157,9 @@ export default {
       cargando: true,
       cargandoUsuarios: true,
       errorMessage: "",
+      imprimiendoReporte: false,
+      mensajeReporte: "",
+      errorReporte: false,
       actividadChartInstance: null,
     };
   },
@@ -187,6 +212,53 @@ export default {
       }
 
       this.cargandoUsuarios = false;
+    },
+    async imprimirReporte() {
+      if (this.imprimiendoReporte) return;
+
+      const ventana = window.open("", "_blank");
+      if (ventana) ventana.opener = null;
+
+      this.imprimiendoReporte = true;
+      this.mensajeReporte = "";
+      this.errorReporte = false;
+
+      try {
+        const response = await adminService.imprimirReporteDashboard();
+        const blob = response?.data;
+        if (!(blob instanceof Blob) || blob.size === 0) {
+          throw new Error("El backend devolvió un PDF vacío.");
+        }
+
+        const nombre =
+          nombreDesdeContentDisposition(
+            response?.headers?.["content-disposition"]
+          ) || "reporte_estadisticas_admin.pdf";
+
+        if (ventana && !ventana.closed) {
+          const url = URL.createObjectURL(blob);
+          ventana.location.href = url;
+          window.setTimeout(() => URL.revokeObjectURL(url), 60_000);
+        } else {
+          if (!descargarBlob(blob, nombre)) {
+            throw new Error("No se pudo abrir ni descargar el reporte PDF.");
+          }
+          this.mensajeReporte =
+            "El navegador bloqueó la pestaña de impresión. Se descargó el PDF.";
+        }
+      } catch (error) {
+        ventana?.close();
+        this.errorReporte = true;
+        this.mensajeReporte =
+          error instanceof Error && !error.response
+            ? error.message
+            : await mensajeErrorDescarga(
+                error,
+                "No se pudo generar el reporte de estadísticas."
+              );
+      } finally {
+        this.imprimiendoReporte = false;
+      }
     },
     crearGrafico() {
       this.destruirGrafico();
@@ -269,6 +341,37 @@ export default {
 
 .dashboard-admin__header {
   margin-bottom: 1.5rem;
+}
+
+.dashboard-admin__print {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.45rem;
+  padding: 0.65rem 0.9rem;
+  color: var(--color-primary);
+  background: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: 0.5rem;
+  cursor: pointer;
+  font: inherit;
+  font-size: 0.85rem;
+  font-weight: 700;
+}
+
+.dashboard-admin__print:disabled {
+  cursor: wait;
+  opacity: 0.6;
+}
+
+.dashboard-admin__print .material-symbols-outlined {
+  font-size: 1.1rem;
+}
+
+.dashboard-admin__notice {
+  margin: 0 0 1rem;
+  color: var(--color-text-muted);
+  font-size: 0.85rem;
 }
 
 .dashboard-admin h1,
