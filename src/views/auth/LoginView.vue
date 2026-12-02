@@ -17,6 +17,7 @@
 
     <VaInput
       v-model="credenciales.correo"
+      data-cy="login-correo"
       :rules="[reglas.requerido, reglas.email]"
       label="Correo"
       type="email"
@@ -25,6 +26,7 @@
     <VaValue v-slot="isPasswordVisible" :default-value="false">
       <VaInput
         v-model="credenciales.password"
+        data-cy="login-password"
         :rules="[reglas.requerido]"
         :type="isPasswordVisible.value ? 'text' : 'password'"
         label="Contraseña"
@@ -41,7 +43,7 @@
     </VaValue>
 
     <div class="auth-submit-row">
-      <VaButton type="submit" size="large" class="auth-submit">
+      <VaButton type="submit" size="large" class="auth-submit" data-cy="login-submit">
         Iniciar sesión
       </VaButton>
     </div>
@@ -59,7 +61,7 @@
 
     <!-- alertas -->
     <BaseAlert :message="successMessage" type="success" />
-    <BaseAlert :message="errorMessage" type="error" />
+    <BaseAlert data-cy="login-error" :message="errorMessage" type="error" />
 
     <VaModal
       v-model="modalReactivarVisible"

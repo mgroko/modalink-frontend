@@ -28,10 +28,11 @@
       </VaButton>
     </div>
 
-    <div v-else class="nueva-publicacion__form">
+    <div v-else class="nueva-publicacion__form" data-cy="modal-publicacion">
       <BaseAlert :message="errorGeneral" type="error" />
       <VaInput
         v-model="form.titulo"
+        data-cy="publicacion-titulo"
         label="Título*"
         placeholder="Ej: Editorial Otoño"
         :max-length="LIMITES_PUBLICACION.TITULO"
@@ -43,6 +44,7 @@
 
       <VaTextarea
         v-model="form.descripcion"
+        data-cy="publicacion-descripcion"
         label="Descripción"
         placeholder="Contá el contexto de la publicación..."
         :max-length="LIMITES_PUBLICACION.DESCRIPCION"
@@ -162,6 +164,7 @@
         <input
           ref="inputArchivos"
           class="nueva-publicacion__input"
+          data-cy="publicacion-imagenes-input"
           type="file"
           multiple
           accept="image/jpeg,image/png,image/webp,.jpg,.jpeg,.png,.webp"
@@ -208,6 +211,7 @@
         </VaButton>
         <VaButton
           :loading="subiendo"
+          data-cy="publicacion-submit"
           :disabled="subiendo || cargandoDetalle || !!errorDetalle || !hayImagenes"
           icon="mso-publish"
           @click="publicar"

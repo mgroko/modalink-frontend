@@ -167,6 +167,8 @@
             v-for="perfil in perfilesFiltrados"
             :key="perfil.idPerfil"
             class="perfil-card"
+            data-cy="dashboard-perfil"
+            :data-cy-id="perfil.idPerfil"
             :style="{ '--perfil-color': colorPorProfesion(perfil) }"
             role="button"
             tabindex="0"
@@ -235,6 +237,7 @@
                 <VaButton
                   v-if="puedeIngresar(perfil)"
                   class="perfil-card__iniciar"
+                  data-cy="dashboard-perfil-ingresar"
                   color="success"
                   size="small"
                   :loading="activandoId === perfil.idPerfil"

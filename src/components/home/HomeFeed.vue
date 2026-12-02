@@ -9,6 +9,7 @@
       <button
         type="button"
         class="home-feed__cta"
+        data-cy="publicacion-abrir"
         @click="$emit('nueva-publicacion')"
       >
         Nueva publicación

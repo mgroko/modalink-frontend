@@ -26,6 +26,7 @@
         <VaButton
           color="primary"
           size="small"
+          data-cy="notificaciones-marcar-todas"
           :disabled="marcandoTodas || !hayNoLeidas"
           @click="marcarTodas"
         >
@@ -41,16 +42,18 @@
       Cargando notificaciones...
     </div>
 
-    <div v-else-if="!notificaciones.length" class="notificaciones-view__estado">
+    <div v-else-if="!notificaciones.length" class="notificaciones-view__estado" data-cy="notificaciones-vacio">
       <span class="material-symbols-outlined">notifications_off</span>
       No tenés notificaciones{{ modoPerfil ? " en este perfil" : "" }}.
     </div>
 
-    <ul v-else class="notificaciones-view__lista">
+    <ul v-else class="notificaciones-view__lista" data-cy="notificaciones-lista">
       <li
         v-for="notificacion in notificaciones"
         :key="notificacion.idNotificacion"
         class="notificacion-card"
+        data-cy="notificacion-card"
+        :data-cy-id="notificacion.idNotificacion"
         :class="{ 'notificacion-card--no-leida': !notificacion.leida }"
       >
         <span class="notificacion-card__icono material-symbols-outlined">
@@ -91,6 +94,7 @@
         <button
           v-if="!notificacion.leida"
           class="notificacion-card__marcar"
+          data-cy="notificacion-marcar"
           :disabled="marcandoId === notificacion.idNotificacion"
           @click="marcarLeida(notificacion)"
         >

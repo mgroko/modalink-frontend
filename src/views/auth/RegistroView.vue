@@ -16,12 +16,13 @@
     <div class="auth-divider"><span>o con tu correo</span></div>
 
     <div class="auth-fields">
-      <VaInput v-model="datosUsuario.nombre" :rules="[reglas.requerido]" label="Nombre" type="text" />
-      <VaInput v-model="datosUsuario.apellido" :rules="[reglas.requerido]" label="Apellido" type="text" />
+      <VaInput v-model="datosUsuario.nombre" data-cy="registro-nombre" :rules="[reglas.requerido]" label="Nombre" type="text" />
+      <VaInput v-model="datosUsuario.apellido" data-cy="registro-apellido" :rules="[reglas.requerido]" label="Apellido" type="text" />
 
-      <VaInput v-model="datosUsuario.dni" :rules="[reglas.requerido, reglas.dni]" label="DNI" type="text" />
+      <VaInput v-model="datosUsuario.dni" data-cy="registro-dni" :rules="[reglas.requerido, reglas.dni]" label="DNI" type="text" />
       <VaInput
         v-model="datosUsuario.fechaNacimiento"
+        data-cy="registro-fecha-nacimiento"
         :rules="[reglas.requerido]"
         label="Fecha de nacimiento"
         type="date"
@@ -29,6 +30,7 @@
 
       <VaSelect
         v-model="datosUsuario.genero"
+        data-cy="registro-genero"
         :options="opcionesGenero"
         value-by="value"
         text-by="text"
@@ -39,6 +41,7 @@
 
       <VaInput
         v-model="datosUsuario.correo"
+        data-cy="registro-correo"
         :rules="[reglas.requerido, reglas.email]"
         class="auth-fields__full"
         label="Correo"
@@ -48,6 +51,7 @@
       <VaValue v-slot="isPasswordVisible" :default-value="false">
         <VaInput
           v-model="datosUsuario.password"
+          data-cy="registro-password"
           :rules="reglas.password"
           :type="isPasswordVisible.value ? 'text' : 'password'"
           class="auth-fields__full"
@@ -63,7 +67,7 @@
     </div>
 
     <div class="auth-submit-row">
-      <VaButton type="submit" size="large" class="auth-submit">
+      <VaButton type="submit" size="large" class="auth-submit" data-cy="registro-submit">
         Registrarme
       </VaButton>
     </div>
@@ -80,7 +84,7 @@
     </p>
 
     <BaseAlert :message="successMessage" type="success" />
-    <BaseAlert :message="errorMessage" type="error" />
+    <BaseAlert data-cy="registro-error" :message="errorMessage" type="error" />
   </VaForm>
 </template>
 

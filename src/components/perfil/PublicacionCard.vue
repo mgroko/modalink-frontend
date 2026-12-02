@@ -2,6 +2,8 @@
   <article
     v-if="publicacion"
     class="publicacion-card"
+    data-cy="publicacion-card"
+    :data-cy-id="publicacion.idPublicacion"
     :class="[
       `publicacion-card--${modo}`,
       `publicacion-card--${variante}`,

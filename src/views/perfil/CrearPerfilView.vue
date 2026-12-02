@@ -93,6 +93,7 @@
           <div class="crear-perfil__datos-campo">
             <VaInput
               v-model="form.nombreArtistico"
+              data-cy="perfil-nombre-artistico"
               :rules="[reglas.requerido, reglas.min2, reglas.max50]"
               label="Nombre artístico"
               type="text"
@@ -132,6 +133,8 @@
               :key="profesion.idProfesion"
               type="button"
               role="radio"
+              data-cy="perfil-profesion"
+              :data-cy-id="profesion.codigo"
               class="crear-perfil__profesion"
               :class="{
                 'crear-perfil__profesion--activa':
@@ -370,6 +373,7 @@
 
           <VaInput
             class="crear-perfil__biografia"
+            data-cy="perfil-biografia"
             :model-value="form.biografia"
             :rules="[reglas.requerido, reglas.max200]"
             type="textarea"
@@ -492,7 +496,11 @@
           >
             Cancelar
           </button>
-          <VaButton type="submit" icon-right="mso-arrow_forward">
+          <VaButton
+            type="submit"
+            data-cy="perfil-siguiente"
+            icon-right="mso-arrow_forward"
+          >
             Siguiente
           </VaButton>
         </template>
@@ -505,7 +513,13 @@
           >
             Atrás
           </VaButton>
-          <VaButton type="submit" :loading="cargando">Crear perfil</VaButton>
+          <VaButton
+            type="submit"
+            data-cy="perfil-crear"
+            :loading="cargando"
+          >
+            Crear perfil
+          </VaButton>
         </template>
       </div>
     </VaForm>
