@@ -38,6 +38,7 @@
     <section class="buscar-perfil__filtros">
       <VaInput
         v-model="filtros.q"
+        data-cy="buscar-texto"
         class="buscar-perfil__campo buscar-perfil__campo--texto"
         placeholder="Nombre, profesión, proyecto, director o ubicación"
         clearable
@@ -58,6 +59,7 @@
       <VaSelect
         v-if="mostrarFiltroProfesion"
         v-model="filtros.idProfesion"
+        data-cy="buscar-filtro-profesion"
         class="buscar-perfil__campo"
         :options="profesiones"
         value-by="idProfesion"
@@ -210,6 +212,7 @@
     <template v-else>
       <div
         v-if="resultadosVacios && tab !== 'oportunidades'"
+        data-cy="buscar-vacio"
         class="buscar-perfil__estado"
       >
         <span class="material-symbols-outlined buscar-perfil__estado-icono">

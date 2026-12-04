@@ -35,6 +35,7 @@
 
         <VaInput
           v-model="form.nombre"
+          data-cy="proyecto-crear-nombre"
           label="Nombre del proyecto*"
           placeholder="Ej: Colección Madoka"
           :max-length="50"
@@ -47,6 +48,7 @@
 
         <VaTextarea
           v-model="form.descripcion"
+          data-cy="proyecto-crear-descripcion"
           label="Descripción*"
           placeholder="Contá de qué se trata el proyecto..."
           :max-length="200"
@@ -65,6 +67,7 @@
         <div class="crear-proyecto__campo-fecha">
           <VaInput
             v-model="form.fechaEntregaEstipulada"
+            data-cy="proyecto-crear-fecha"
             type="date"
             label="Fecha de entrega"
             :min="hoy"
@@ -180,7 +183,7 @@
         />
       </section>
 
-      <div class="crear-proyecto__alertas">
+      <div class="crear-proyecto__alertas" data-cy="proyecto-crear-alertas">
         <BaseAlert v-if="mensajeExito" :message="mensajeExito" type="success" />
         <BaseAlert v-if="mensajeError" :message="mensajeError" type="error" />
       </div>
@@ -202,7 +205,7 @@
             <VaButton v-if="paso > 1" preset="secondary" :disabled="cargando" @click="anterior">
               Atrás
             </VaButton>
-            <VaButton type="submit" :loading="cargando">
+            <VaButton type="submit" data-cy="proyecto-crear-avanzar" :loading="cargando">
               {{ paso === pasos.length ? "Finalizar" : "Siguiente" }}
             </VaButton>
           </div>

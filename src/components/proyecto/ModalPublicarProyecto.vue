@@ -12,16 +12,18 @@
       <h3 class="va-h5 publicar-proyecto-modal__titulo">Publicar proyecto</h3>
     </template>
 
-    <p class="publicar-proyecto-modal__mensaje">{{ mensaje }}</p>
+    <p class="publicar-proyecto-modal__mensaje" data-cy="publicar-mensaje">{{ mensaje }}</p>
 
-    <BaseAlert :message="error" type="error" />
+    <div data-cy="publicar-error">
+      <BaseAlert :message="error" type="error" />
+    </div>
 
     <template #footer>
       <div class="publicar-proyecto-modal__acciones">
         <VaButton preset="secondary" :disabled="publicando" @click="cancelar">
           Cancelar
         </VaButton>
-        <VaButton preset="primary" :loading="publicando" @click="confirmar">
+        <VaButton preset="primary" data-cy="publicar-confirmar" :loading="publicando" @click="confirmar">
           Publicar
         </VaButton>
       </div>

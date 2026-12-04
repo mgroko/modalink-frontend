@@ -4,7 +4,7 @@
       <div class="proyecto-encabezado__cuerpo">
         <div class="proyecto-encabezado__titular">
           <h1 class="proyecto-encabezado__nombre">{{ proyecto.nombre }}</h1>
-          <EstadoProyectoBadge :estado="proyecto.estado" />
+          <EstadoProyectoBadge :estado="proyecto.estado" data-cy="proyecto-estado" />
           <span
             v-if="proyecto.finalizacionPrematura"
             class="proyecto-encabezado__badge-prematura"

@@ -5,6 +5,12 @@ const adminService = {
     return http.get("/admin/dashboard/resumen", { params: { size } });
   },
 
+  imprimirReporteDashboard() {
+    return http.get("/admin/dashboard/reporte/pdf", {
+      responseType: "blob",
+    });
+  },
+
   listarProyectos(params = {}) {
     return http.get("/admin/proyectos", { params });
   },

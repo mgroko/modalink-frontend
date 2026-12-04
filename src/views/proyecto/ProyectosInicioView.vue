@@ -18,6 +18,7 @@
       <div class="proyectos-inicio__filtros">
         <VaInput
           v-model="filtros.nombre"
+          data-cy="proyectos-filtro-nombre"
           class="proyectos-inicio__campo proyectos-inicio__campo--nombre"
           placeholder="Nombre"
           @keyup.enter="buscarAhora"
@@ -30,6 +31,7 @@
 
         <VaSelect
           v-model="filtros.estado"
+          data-cy="proyectos-filtro-estado"
           class="proyectos-inicio__campo proyectos-inicio__campo--estado"
           :options="opcionesEstado"
           value-by="value"
@@ -100,7 +102,7 @@
         </template>
       </p>
 
-      <div v-if="proyectos.length === 0 && !mensajeError" class="proyectos-inicio__estado">
+      <div v-if="proyectos.length === 0 && !mensajeError" class="proyectos-inicio__estado" data-cy="proyectos-vacio">
         <span class="material-symbols-outlined proyectos-inicio__estado-icono">folder_open</span>
         <span v-if="hayFiltrosDeBusqueda">
           No encontramos ningún proyecto que coincida con tus criterios de búsqueda.
@@ -133,6 +135,7 @@
           v-for="proyecto in proyectos"
           :key="proyecto.idProyecto"
           class="proyecto-tarjeta"
+          data-cy="proyecto-tarjeta"
           role="button"
           tabindex="0"
           @click="irAProyecto(proyecto)"

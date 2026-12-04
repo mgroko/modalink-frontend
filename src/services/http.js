@@ -10,6 +10,13 @@ function getCookieValue(name) {
   return cookie ? decodeURIComponent(cookie.split("=").slice(1).join("=")) : null;
 }
 
+// Borra una cookie legible del host actual. Se usa para forzar que el backend
+// emita un XSRF-TOKEN nuevo cuando el vigente quedó desalineado.
+function borrarCookie(name) {
+  if (typeof document === "undefined") return;
+  document.cookie = `${name}=; Max-Age=0; path=/; expires=Thu, 01 Jan 1970 00:00:00 GMT`;
+}
+
 function isMutatingMethod(method) {
   return ["post", "put", "patch", "delete"].includes((method || "").toLowerCase());
 }
@@ -18,7 +25,10 @@ function esRutaAuth(url = "") {
   return url.startsWith("/auth");
 }
 
-export const API_BASE_URL = "http://localhost:8080";
+// En desarrollo normal apunta al backend local (8080). Para E2E se levanta el
+// frontend con VITE_API_URL=http://localhost:8081 (backend con BD modalink_e2e).
+export const API_BASE_URL =
+  import.meta.env.VITE_API_URL || "http://localhost:8080";
 
 const http = axios.create({
   baseURL: API_BASE_URL,
@@ -81,9 +91,12 @@ http.interceptors.response.use(
     // Se evalúa antes del atajo de /auth para que el login/logout y el resto
     // de las rutas de autenticación también puedan recuperarse.
     //
-    // Si la cookie todavía no existe (por ejemplo, el primer heartbeat de
-    // presencia sale antes de que /auth/me emita XSRF-TOKEN), se fuerza un
-    // bootstrap con /auth/me y se reintenta la request original una sola vez.
+    // Un reintento con el mismo token no sirve: si la cookie existe pero no
+    // coincide con lo que espera el backend (por ejemplo, dos pestañas o dos
+    // orígenes que escribieron valores distintos), el segundo intento vuelve a
+    // fallar. Por eso se borra la cookie legible y se pide /auth/me: al no
+    // viajar token, el backend genera uno nuevo que llega en Set-Cookie y queda
+    // aplicado en el navegador antes del reintento.
     if (
       status === 403 &&
       codigo403 !== "CUENTA_PENDIENTE_BAJA" &&
@@ -93,16 +106,15 @@ http.interceptors.response.use(
     ) {
       config._csrfRetried = true;
 
-      let freshToken = getCookieValue("XSRF-TOKEN");
+      borrarCookie("XSRF-TOKEN");
 
-      if (!freshToken) {
-        try {
-          await http.get("/auth/me");
-        } catch {
-          // Sin sesión o sin red: se sigue con el tratamiento normal.
-        }
-        freshToken = getCookieValue("XSRF-TOKEN");
+      try {
+        await http.get("/auth/me");
+      } catch {
+        // Sin sesión o sin red: se sigue con el tratamiento normal.
       }
+
+      const freshToken = getCookieValue("XSRF-TOKEN");
 
       if (freshToken) {
         config.headers = config.headers || {};

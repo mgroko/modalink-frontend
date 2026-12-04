@@ -2,6 +2,7 @@
   <div class="filtro-ubicacion">
     <VaSelect
       :model-value="modelValue?.provinciaId || null"
+      data-cy="buscar-filtro-provincia"
       class="filtro-ubicacion__campo"
       :options="provincias"
       value-by="id"
@@ -13,6 +14,7 @@
     />
     <VaSelect
       :model-value="modelValue?.localidadId || null"
+      data-cy="buscar-filtro-localidad"
       class="filtro-ubicacion__campo"
       :options="localidades"
       value-by="id"

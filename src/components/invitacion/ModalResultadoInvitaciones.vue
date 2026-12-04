@@ -14,7 +14,7 @@
     </template>
 
     <div class="resultado-invitaciones__contenido">
-      <p class="resultado-invitaciones__resumen">
+      <p class="resultado-invitaciones__resumen" data-cy="resultado-invitaciones-resumen">
         <template v-if="cantidadErrores === 0">
           Se enviaron <strong>{{ cantidadCreadas }}</strong>
           {{ cantidadCreadas === 1 ? "invitación" : "invitaciones" }}.
@@ -38,6 +38,7 @@
             v-for="error in erroresDetalle"
             :key="error.idPerfilDestinatario"
             class="resultado-invitaciones__error"
+            data-cy="resultado-invitaciones-error"
           >
             <span class="resultado-invitaciones__error-nombre">
               {{ error.nombre }}
@@ -68,7 +69,13 @@
 
     <template #footer>
       <div class="resultado-invitaciones__acciones">
-        <VaButton preset="primary" @click="cerrar">Cerrar</VaButton>
+        <VaButton
+          preset="primary"
+          data-cy="resultado-invitaciones-cerrar"
+          @click="cerrar"
+        >
+          Cerrar
+        </VaButton>
       </div>
     </template>
   </VaModal>

@@ -6,6 +6,7 @@
       placeholder="Buscar perfil por nombre o profesión..."
       clearable
       :disabled="deshabilitado"
+      data-cy="buscador-perfil-input"
       @update:model-value="programarBusqueda"
     >
       <template #prependInner>
@@ -53,6 +54,7 @@
           }"
           :disabled="deshabilitado"
           :aria-pressed="estaSeleccionado(perfil) ? 'true' : 'false'"
+          data-cy="buscador-perfil-item"
           @click="seleccionar(perfil)"
         >
           <span class="buscador-perfil-invitacion__avatar" aria-hidden="true">

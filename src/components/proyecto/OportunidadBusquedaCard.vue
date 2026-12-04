@@ -1,5 +1,5 @@
 <template>
-  <article class="oportunidad-busqueda">
+  <article class="oportunidad-busqueda" data-cy="oportunidad-card">
     <header class="oportunidad-busqueda__cabecera">
       <div class="oportunidad-busqueda__titulo-grupo">
         <span class="oportunidad-busqueda__tipo">{{ tipoEtiqueta }}</span>
@@ -103,7 +103,11 @@
     </p>
 
     <footer class="oportunidad-busqueda__pie">
-      <span v-if="motivo" class="oportunidad-busqueda__motivo">
+      <span
+        v-if="motivo"
+        class="oportunidad-busqueda__motivo"
+        data-cy="oportunidad-motivo"
+      >
         {{ motivo }}
       </span>
 
@@ -124,6 +128,7 @@
         v-if="puedePostular"
         preset="primary"
         size="small"
+        data-cy="oportunidad-postular"
         @click="$emit('postular', oportunidad)"
       >
         Postularme
@@ -132,6 +137,7 @@
       <span
         v-else-if="!yaPostulado"
         class="oportunidad-busqueda__no-disponible"
+        data-cy="oportunidad-no-disponible"
       >
         No disponible
       </span>

@@ -132,6 +132,7 @@
                 : undefined
           "
           :aria-busy="enviando ? 'true' : 'false'"
+          data-cy="postulacion-confirmar"
           @click="confirmar"
         >
           Confirmar postulación

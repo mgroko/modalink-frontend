@@ -3,6 +3,7 @@
     class="invitacion-card"
     role="button"
     tabindex="0"
+    data-cy="invitacion-card"
     :aria-label="`Ver detalle de la invitación a ${invitacion.nombreProyecto}`"
     @click="$emit('abrir', invitacion)"
     @keydown.enter="$emit('abrir', invitacion)"
@@ -99,6 +100,7 @@
           preset="primary"
           size="small"
           block
+          data-cy="invitacion-aceptar"
           @click.stop="$emit('aceptar', invitacion)"
         >
           Aceptar
@@ -107,6 +109,7 @@
           preset="secondary"
           size="small"
           block
+          data-cy="invitacion-rechazar"
           @click.stop="$emit('rechazar', invitacion)"
         >
           Rechazar

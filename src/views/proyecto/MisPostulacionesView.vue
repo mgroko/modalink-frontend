@@ -47,6 +47,7 @@
           v-for="postulacion in postulaciones"
           :key="`${postulacion.tipo}:${postulacion.idPostulacion}`"
           class="mi-postulacion"
+          data-cy="mis-postulaciones-item"
         >
           <div class="mi-postulacion__cabecera">
             <div class="mi-postulacion__titulo-grupo">

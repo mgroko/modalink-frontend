@@ -71,6 +71,7 @@
               v-if="puedePublicar"
               preset="primary"
               class="btn-publicar"
+              data-cy="proyecto-publicar"
               :disabled="publicando || !tieneFechaEntrega"
               :loading="publicando"
               :title="

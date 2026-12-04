@@ -103,6 +103,7 @@
             :color="esAceptar ? undefined : 'danger'"
             :loading="gestionando"
             :disabled="gestionando"
+            data-cy="gestion-invitacion-confirmar"
             @click="$emit('confirmar')"
           >
             {{ textoConfirmar }}

@@ -64,6 +64,7 @@
         <span class="requerimiento__label">Cantidad de personas *</span>
         <CantidadStepper
           v-model="modelValue.cantidad"
+          data-cy="requerimiento-cantidad"
           :disabled="soloLectura"
           :rules="[reglas.requerido, reglas.cantidadPositiva]"
           :error="!!errores.cantidad"
@@ -77,6 +78,7 @@
         <VaSelect
           :key="selectProfesionKey"
           :model-value="modelValue.idProfesion"
+          data-cy="requerimiento-profesion"
           :options="profesiones"
           value-by="idProfesion"
           :text-by="(o) => capitalizar(o.nombre)"

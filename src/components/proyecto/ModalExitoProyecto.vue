@@ -11,7 +11,7 @@
       <h3 class="va-h5 exito-proyecto-modal__titulo">Proyecto creado</h3>
     </template>
 
-    <div class="exito-proyecto-modal__contenido">
+    <div class="exito-proyecto-modal__contenido" data-cy="proyecto-creado-modal">
       <template v-if="advertencia">
         <div class="exito-proyecto-modal__aviso-icono" aria-hidden="true">
           <span class="material-symbols-outlined">warning</span>
@@ -60,7 +60,7 @@
 
         <EstadoProyectoBadge :estado="estado" />
 
-        <VaButton class="exito-proyecto-modal__ir" @click="irAlProyecto">
+        <VaButton class="exito-proyecto-modal__ir" data-cy="proyecto-creado-ir" @click="irAlProyecto">
           Ir al proyecto
         </VaButton>
 

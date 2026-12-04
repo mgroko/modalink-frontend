@@ -185,6 +185,7 @@
           :loading="enviando"
           :disabled="confirmarDeshabilitado"
           :aria-busy="enviando ? 'true' : 'false'"
+          data-cy="gestion-postulacion-confirmar"
           @click="confirmar"
         >
           {{ textoConfirmar }}

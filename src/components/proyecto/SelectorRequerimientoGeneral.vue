@@ -61,6 +61,7 @@
           :aria-pressed="
             estaSeleccionado(requerimiento) ? 'true' : 'false'
           "
+          data-cy="selector-requerimiento-general-item"
           @click="seleccionar(requerimiento)"
         >
           <span class="selector-requerimiento-general__radio" aria-hidden="true">

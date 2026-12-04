@@ -141,6 +141,7 @@
                   :aria-pressed="
                     tipoInvitacion === opcion.value ? 'true' : 'false'
                   "
+                  data-cy="invitar-tipo-opcion"
                   @click="seleccionarTipo(opcion.value)"
                 >
                   <span
@@ -383,6 +384,7 @@
               v-if="paso < 3"
               preset="primary"
               :disabled="!puedeContinuar"
+              data-cy="invitar-continuar"
               @click="continuar"
             >
               Continuar
@@ -392,6 +394,7 @@
               preset="primary"
               :loading="enviando"
               :disabled="!puedeEnviar"
+              data-cy="invitar-enviar"
               @click="enviarInvitacion"
             >
               Enviar invitación

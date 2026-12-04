@@ -18,6 +18,7 @@
           v-for="postulacion in postulaciones"
           :key="`${postulacion.tipo}:${postulacion.idPostulacion}`"
           class="tabla-postulaciones__fila"
+          data-cy="tabla-postulaciones-fila"
         >
           <td data-label="Postulante">
             <span class="tabla-postulaciones__postulante">
@@ -93,6 +94,7 @@
                 :disabled="accionEnCurso || !postulacion.puedeAceptar"
                 :title="tituloAceptar(postulacion)"
                 :aria-label="`Aceptar la postulación de ${postulacion.nombreArtistico}`"
+                data-cy="postulacion-aceptar"
                 @click="$emit('aceptar', postulacion)"
               >
                 Aceptar
@@ -105,6 +107,7 @@
                 icon="mso-close"
                 :disabled="accionEnCurso"
                 :aria-label="`Rechazar la postulación de ${postulacion.nombreArtistico}`"
+                data-cy="postulacion-rechazar"
                 @click="$emit('rechazar', postulacion)"
               >
                 Rechazar

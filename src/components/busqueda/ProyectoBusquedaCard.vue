@@ -1,6 +1,7 @@
 <template>
   <article
     class="proyecto-busqueda"
+    data-cy="proyecto-busqueda-card"
     role="button"
     tabindex="0"
     @click="$emit('abrir', proyecto)"
