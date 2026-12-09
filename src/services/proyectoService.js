@@ -486,6 +486,9 @@ import { serializarParams } from "../utils/queryParams.js";
  *           actividad futura (PENDIENTE/EN_CURSO) asignada al perfil activo
  * @property {boolean} [finalizacionPrematura] UC-37: true si el proyecto se
  *           finalizó antes de la fecha de entrega estipulada
+ * @property {string|null} [fechaModificacion] opcional: última modificación del
+ *           proyecto. El contrato actual no la envía; si falta, el orden de
+ *           Borradores cae al desempate alfabético por nombre.
  */
 
 /**
