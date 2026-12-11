@@ -160,12 +160,20 @@
             class="dashboard-proyecto__panel"
           >
             <h2 class="dashboard-proyecto__titulo">Calificaciones del equipo</h2>
-            <p class="dashboard-proyecto__parrafo">
+            <p v-if="yaCalificoEquipo" class="dashboard-proyecto__parrafo">
+              Ya calificaste a todo el equipo. Podés revisar las calificaciones
+              que emitiste desde acá.
+            </p>
+            <p v-else class="dashboard-proyecto__parrafo">
               El proyecto finalizó. Si todavía te falta calificar a algún
               integrante, podés hacerlo desde acá.
             </p>
             <VaButton preset="primary" @click="irACalificaciones">
-              Calificar equipo
+              {{
+                yaCalificoEquipo
+                  ? "Ver tus calificaciones"
+                  : "Calificar equipo"
+              }}
             </VaButton>
           </section>
         </template>
@@ -485,6 +493,7 @@ import { puedeGenerarContrato } from "../../utils/contratoConstants.js";
 import {
   clasificarErrorFinalizacion,
   indexarProfesionesPorPerfil,
+  normalizarCalificacionesProyecto,
   normalizarPreviewFinalizacion,
 } from "../../utils/finalizacionConstants.js";
 import {
@@ -519,6 +528,7 @@ let controladorPostulacion = null;
 let controladorConfirmacion = null;
 let controladorFinalizacion = null;
 let controladorResumenReemplazos = null;
+let controladorCalificaciones = null;
 let controladorInforme = null;
 
 export default {
@@ -642,6 +652,8 @@ data() {
       tokenRefrescoPlanificacion: 0,
       reemplazosPendientes: 0,
       reemplazosSinCandidatos: 0,
+      /** UC-37: estado de calificación del perfil activo en el proyecto. */
+      calificacionesProyecto: null,
       generandoInforme: false,
     };
   },
@@ -717,6 +729,18 @@ data() {
       return (
         normalizarEstadoProyecto(this.proyecto?.estado) ===
         ESTADOS_PROYECTO.FINALIZADO
+      );
+    },
+    /**
+     * UC-37: el perfil activo ya completó todas sus calificaciones. Se usa en
+     * el panel del dashboard para alternar entre "Calificar equipo" y
+     * "Ver tus calificaciones". Ante error de carga se degrada a `false` para
+     * no ocultar el acceso a calificar.
+     */
+    yaCalificoEquipo() {
+      return (
+        this.calificacionesProyecto?.calificacionesCompletas === true &&
+        this.calificacionesProyecto?.calificacionesRequeridas > 0
       );
     },
     esCancelado() {
@@ -999,6 +1023,7 @@ data() {
         this.aplicarTabDesdeQuery();
         if (this.esDirector) this.cargarResumenReemplazos(corrida);
         else this.limpiarResumenReemplazos();
+        this.cargarEstadoCalificaciones(corrida);
         await this.cargarCatalogos(this.proyecto, corrida);
       } catch (error) {
         if (
@@ -2479,6 +2504,7 @@ data() {
         this.faltantesFinalizacion = [];
         this.refrescarNotificacionesPerfil();
         this.refrescarPersonalRequerido();
+        this.cargarEstadoCalificaciones();
 
         const cantidad = Number(data.calificacionesRegistradas) || 0;
         const cierre = finalizacionPrematura
@@ -2657,6 +2683,38 @@ data() {
         error,
         "No se pudo finalizar el proyecto."
       );
+    },
+    /**
+     * UC-37: GET /proyectos/{id}/calificaciones para saber si el perfil activo
+     * ya calificó a todo el equipo. Solo aplica a proyectos finalizados con
+     * membresía activa. Un fallo de red no bloquea el dashboard: se deja el
+     * CTA "Calificar equipo" como fallback.
+     * @param {number} [corrida] id de carga del proyecto
+     */
+    async cargarEstadoCalificaciones(corrida = this.idCarga) {
+      if (!this.esFinalizado || !this.esMiembro) {
+        this.calificacionesProyecto = null;
+        return;
+      }
+
+      if (controladorCalificaciones) controladorCalificaciones.abort();
+      controladorCalificaciones = new AbortController();
+
+      try {
+        const response = await proyectoService.obtenerCalificaciones(
+          this.idProyecto,
+          controladorCalificaciones.signal
+        );
+        if (corrida !== this.idCarga) return;
+        this.calificacionesProyecto = normalizarCalificacionesProyecto(
+          response?.data
+        );
+      } catch (error) {
+        if (error?.code === "ERR_CANCELED" || error?.name === "CanceledError") {
+          return;
+        }
+        if (corrida === this.idCarga) this.calificacionesProyecto = null;
+      }
     },
     irACalificaciones() {
       this.$router.push({
@@ -3726,6 +3784,7 @@ data() {
     if (controladorDesasignacion) controladorDesasignacion.abort();
     if (controladorPostulacion) controladorPostulacion.abort();
     if (controladorConfirmacion) controladorConfirmacion.abort();
+    if (controladorCalificaciones) controladorCalificaciones.abort();
     if (controladorInforme) controladorInforme.abort();
   },
 };
