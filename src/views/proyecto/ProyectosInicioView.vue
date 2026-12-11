@@ -230,6 +230,7 @@ import {
   ROLES_PROYECTO,
   coloresRolProyecto,
   etiquetaRolProyecto,
+  ordenarProyectosInicio,
 } from "../../utils/proyectoConstants.js";
 
 const DEBOUNCE_MS = 350;
@@ -268,6 +269,9 @@ export default {
         { text: "Ver todos", value: 0 },
       ],
       proyectos: [],
+      // Opción B: se pide el listado completo y se ordena en el cliente para
+      // que el orden por estado/fecha sea global y no sólo dentro de la página.
+      proyectosTodos: [],
       paginacion: {
         paginaActual: 0,
         tamanoPagina: TAMANO_POR_DEFECTO,
@@ -368,7 +372,8 @@ export default {
     cambiarPagina(delta) {
       const destino = this.paginacion.paginaActual + delta;
       if (destino < 0 || destino >= this.paginacion.totalPaginas) return;
-      this.buscar(destino);
+      // La lista completa ya está en memoria: cambiar de página no refetchea.
+      this.aplicarPagina(destino);
       window.scrollTo({ top: 0, behavior: "smooth" });
     },
     limpiarFiltros() {
@@ -380,7 +385,7 @@ export default {
      * ambos/ninguno. Si están marcados los dos (o ninguno) no se envía
      * `rol` (ficha UC-29 bis §5.2).
      */
-    buildParams(page) {
+    buildParams() {
       const params = {};
 
       const nombre = this.filtros.nombre.trim();
@@ -393,24 +398,43 @@ export default {
       if (soloDirector) params.rol = ROLES_PROYECTO.DIRECTOR;
       else if (soloMiembro) params.rol = ROLES_PROYECTO.MIEMBRO;
 
-      const size = this.tamanoSeleccionado;
-      if (size === 0) {
-        params.todos = true;
-      } else {
-        params.page = page;
-        params.size = size;
-      }
+      // Opción B: pedimos todo y paginamos localmente para que el orden sea
+      // global. El filtrado por nombre/estado/rol sigue siendo del backend.
+      params.todos = true;
       return params;
     },
-    normalizarPagina(data) {
-      return {
-        paginaActual: data.paginaActual ?? 0,
-        tamanoPagina: data.tamanoPagina ?? TAMANO_POR_DEFECTO,
-        totalElementos: data.totalElementos ?? 0,
-        totalPaginas: data.totalPaginas ?? 1,
-        primera: data.primera ?? true,
-        ultima: data.ultima ?? true,
+    /**
+     * Aplica la página solicitada sobre la lista completa ya ordenada. La
+     * paginación se calcula en el cliente para no perder el orden global.
+     * @param {number} pagina base 0
+     */
+    aplicarPagina(pagina = 0) {
+      const totalElementos = this.proyectosTodos.length;
+      const tamanoPagina = this.esTodos
+        ? totalElementos
+        : this.tamanoSeleccionado;
+      const totalPaginas =
+        tamanoPagina > 0
+          ? Math.max(1, Math.ceil(totalElementos / tamanoPagina))
+          : 1;
+      const paginaActual = Math.min(
+        Math.max(0, Number(pagina) || 0),
+        totalPaginas - 1
+      );
+      const inicio = tamanoPagina > 0 ? paginaActual * tamanoPagina : 0;
+
+      this.paginacion = {
+        paginaActual,
+        tamanoPagina,
+        totalElementos,
+        totalPaginas,
+        primera: paginaActual <= 0,
+        ultima: paginaActual >= totalPaginas - 1,
       };
+      this.proyectos =
+        tamanoPagina > 0
+          ? this.proyectosTodos.slice(inicio, inicio + tamanoPagina)
+          : [];
     },
     async buscar(page = 0) {
       const corrida = ++this.idBusqueda;
@@ -423,13 +447,15 @@ export default {
 
       try {
         const response = await proyectoService.propios(
-          this.buildParams(page),
+          this.buildParams(),
           controladorBusqueda.signal
         );
         if (corrida !== this.idBusqueda) return;
         const data = response?.data || {};
-        this.proyectos = Array.isArray(data.contenido) ? data.contenido : [];
-        this.paginacion = this.normalizarPagina(data);
+        this.proyectosTodos = ordenarProyectosInicio(
+          Array.isArray(data.contenido) ? data.contenido : []
+        );
+        this.aplicarPagina(page);
       } catch (error) {
         if (
           corrida !== this.idBusqueda ||
@@ -446,6 +472,7 @@ export default {
     async manejarError(error) {
       const status = error?.response?.status;
       this.proyectos = [];
+      this.proyectosTodos = [];
 
       const clasificacion = clasificarErrorProyecto(error);
 

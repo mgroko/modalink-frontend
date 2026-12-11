@@ -119,29 +119,129 @@ export function normalizarEstadoProyecto(estado) {
 }
 
 /*
- * Orden de los proyectos en la pantalla de inicio: primero los que siguen
- * abiertos (Publicado, Confirmado) y después los Finalizados. Cualquier otro
- * estado queda al final para no alterar el orden relativo que devuelve el
- * backend.
+ * Orden de los proyectos en la pantalla de inicio, por prioridad de acción:
+ * lo que se está ejecutando primero y el historial al final. Cualquier estado
+ * desconocido queda al final.
  */
 export const ORDEN_ESTADOS_INICIO = {
-  [ESTADOS_PROYECTO.PUBLICADO]: 0,
-  [ESTADOS_PROYECTO.CONFIRMADO]: 1,
-  [ESTADOS_PROYECTO.FINALIZADO]: 2,
+  [ESTADOS_PROYECTO.CONFIRMADO]: 0,
+  [ESTADOS_PROYECTO.PUBLICADO]: 1,
+  [ESTADOS_PROYECTO.BORRADOR]: 2,
+  [ESTADOS_PROYECTO.FINALIZADO]: 3,
+  [ESTADOS_PROYECTO.CANCELADO]: 4,
 };
+
+const PRIORIDAD_ESTADO_DESCONOCIDO = 5;
+
+/**
+ * Convierte una fecha del backend ("YYYY-MM-DD" o ISO local) a timestamp.
+ * Devuelve null si no hay fecha o no se puede interpretar.
+ * @param {string|null|undefined} fecha
+ * @returns {number|null}
+ */
+function timestampProyecto(fecha) {
+  if (!fecha) return null;
+  const valor = Date.parse(fecha);
+  return Number.isFinite(valor) ? valor : null;
+}
+
+/**
+ * Fecha de última modificación del proyecto. El contrato de
+ * `GET /proyectos/propios` todavía no la expone: se admiten los nombres
+ * habituales para que el orden empiece a funcionar en cuanto el backend la
+ * envíe.
+ * @param {object} proyecto
+ * @returns {string|null}
+ */
+function fechaModificacionProyecto(proyecto) {
+  return (
+    proyecto?.fechaModificacion ??
+    proyecto?.fechaActualizacion ??
+    proyecto?.fechaUltimaModificacion ??
+    null
+  );
+}
+
+/**
+ * Compara dos fechas dejando siempre las nulas al final del grupo.
+ * @param {string|null|undefined} fechaA
+ * @param {string|null|undefined} fechaB
+ * @param {boolean} descendente
+ * @returns {number}
+ */
+function compararFechaConNulosAlFinal(fechaA, fechaB, descendente) {
+  const a = timestampProyecto(fechaA);
+  const b = timestampProyecto(fechaB);
+  if (a === null && b === null) return 0;
+  if (a === null) return 1;
+  if (b === null) return -1;
+  return descendente ? b - a : a - b;
+}
+
+/**
+ * Desempate alfabético por nombre: insensible a mayúsculas y con orden
+ * numérico ("Proyecto 2" antes que "Proyecto 10").
+ * @param {object} a
+ * @param {object} b
+ * @returns {number}
+ */
+function compararNombreProyecto(a, b) {
+  return String(a?.nombre || "").localeCompare(
+    String(b?.nombre || ""),
+    "es",
+    { numeric: true, sensitivity: "base" }
+  );
+}
 
 /**
  * Ordena una copia de los proyectos del inicio sin mutar el array original.
+ *
+ * Reglas:
+ * 1. Estado: Confirmado, Publicado, Borrador, Finalizado, Cancelado.
+ * 2. Dentro del estado:
+ *    - Confirmado/Publicado: fechaInicio ascendente (lo más próximo primero).
+ *    - Borrador: última modificación descendente. Si el backend no la envía,
+ *      cae al desempate alfabético.
+ *    - Finalizado/Cancelado: fechaInicio descendente (lo más reciente primero).
+ * 3. Desempate: nombre alfabético ascendente e idProyecto para ser estable.
+ *
  * @param {object[]} proyectos
  * @returns {object[]}
  */
 export function ordenarProyectosInicio(proyectos = []) {
   return [...proyectos].sort((a, b) => {
-    const ordenA =
-      ORDEN_ESTADOS_INICIO[normalizarEstadoProyecto(a?.estado)] ?? 3;
-    const ordenB =
-      ORDEN_ESTADOS_INICIO[normalizarEstadoProyecto(b?.estado)] ?? 3;
-    return ordenA - ordenB;
+    const estadoA = normalizarEstadoProyecto(a?.estado);
+    const estadoB = normalizarEstadoProyecto(b?.estado);
+
+    const prioridadA =
+      ORDEN_ESTADOS_INICIO[estadoA] ?? PRIORIDAD_ESTADO_DESCONOCIDO;
+    const prioridadB =
+      ORDEN_ESTADOS_INICIO[estadoB] ?? PRIORIDAD_ESTADO_DESCONOCIDO;
+    if (prioridadA !== prioridadB) return prioridadA - prioridadB;
+
+    if (estadoA === ESTADOS_PROYECTO.BORRADOR) {
+      const porModificacion = compararFechaConNulosAlFinal(
+        fechaModificacionProyecto(a),
+        fechaModificacionProyecto(b),
+        true
+      );
+      if (porModificacion !== 0) return porModificacion;
+    } else {
+      const descendente =
+        estadoA === ESTADOS_PROYECTO.FINALIZADO ||
+        estadoA === ESTADOS_PROYECTO.CANCELADO;
+      const porFecha = compararFechaConNulosAlFinal(
+        a?.fechaInicio,
+        b?.fechaInicio,
+        descendente
+      );
+      if (porFecha !== 0) return porFecha;
+    }
+
+    const porNombre = compararNombreProyecto(a, b);
+    if (porNombre !== 0) return porNombre;
+
+    return Number(a?.idProyecto ?? 0) - Number(b?.idProyecto ?? 0);
   });
 }
 
