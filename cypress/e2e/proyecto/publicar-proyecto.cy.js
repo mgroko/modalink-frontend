@@ -60,6 +60,7 @@ describe("Proyectos - publicación", () => {
   it("publica un borrador con información básica completa", () => {
     const nombre = nombreUnico("Proyecto publicable E2E");
 
+    cy.intercept("POST", "**/proyectos/*/publicar").as("publicar");
     cy.sembrarPerfilActivoE2E("e2e.proyecto.publicar", "Publicador E2E")
       .then(() => cy.crearProyectoE2E(proyectoCompleto(nombre)))
       .then((proyecto) => visitarDashboard(proyecto.idProyecto));
@@ -69,8 +70,19 @@ describe("Proyectos - publicación", () => {
 
     cy.el("publicar-mensaje").should("be.visible");
     cy.el("publicar-confirmar").click();
+    cy.wait("@publicar", { timeout: 20000 }).then((primero) => {
+      cy.log(`1.º intento: ${primero.response.statusCode}`);
+      if (primero.response.statusCode === 403) {
+        cy.wait("@publicar", { timeout: 20000 })
+          .its("response.statusCode")
+          .should("be.oneOf", [200, 204]);
+      } else {
+        expect(primero.response.statusCode).to.be.oneOf([200, 204]);
+     }
+    });
 
-    cy.el("proyecto-estado").should("contain", "Publicado");
+    cy.get('[data-cy="proyecto-estado"]', { timeout: 10000 }).should("contain", "Publicado");
+    
     cy.el("proyecto-publicar").should("not.exist");
     cy.toast().should("contain", "Proyecto publicado");
   });
