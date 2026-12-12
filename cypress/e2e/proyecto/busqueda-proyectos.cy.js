@@ -95,6 +95,7 @@ describe("Proyectos - búsqueda y visibilidad", () => {
 
         cy.el("proyectos-filtro-estado").click();
         cy.opcion().contains("Borrador").click();
+        cy.opcion().should("not.exist");
         cy.el("proyecto-tarjeta")
           .should("have.length", 1)
           .and("contain", borrador)
@@ -231,6 +232,8 @@ describe("Proyectos - búsqueda y visibilidad", () => {
 
         cy.el("buscar-filtro-provincia").click();
         cy.opcion().contains("Misiones").click();
+        cy.opcion().should("not.exist");
+        cy.el("proyecto-busqueda-card").should("have.length", 1);
         cy.el("buscar-filtro-localidad").click();
         cy.opcion().contains("Posadas").click();
 

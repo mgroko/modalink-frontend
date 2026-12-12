@@ -10,8 +10,9 @@ import { sel, selCampo, selArea, selToast, selOpcion } from "./locators";
  *   cy.toast().should("contain", "...")  // excepción: toast teleportado
  *   cy.opcion().contains("...")          // excepción: opción de VaSelect
  */
-Cypress.Commands.add("el", (name) => cy.get(sel(name)));
-Cypress.Commands.add("campo", (name) => cy.get(selCampo(name)));
+
+Cypress.Commands.add("el", (name, options) => cy.get(sel(name), options));
+Cypress.Commands.add("campo", (name, options) => cy.get(selCampo(name), options));
 Cypress.Commands.add("area", (name) => cy.get(selArea(name)));
 Cypress.Commands.add("toast", () => cy.get(selToast()));
-Cypress.Commands.add("opcion", () => cy.get(selOpcion()));
+Cypress.Commands.add("opcion", (options) => cy.get(selOpcion(), options));

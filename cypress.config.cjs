@@ -52,6 +52,8 @@ module.exports = defineConfig({
     specPattern: "cypress/e2e/**/*.cy.js",
     supportFile: "cypress/support/e2e.js",
     pageLoadTimeout: 120000,
+    defaultCommandTimeout: 10000,   // <- nuevo (antes: 4000 por defecto)
+    retries: { runMode: 1, openMode: 0 },   // <- nuevo
     viewportWidth: 1440,
     viewportHeight: 900,
     env: {

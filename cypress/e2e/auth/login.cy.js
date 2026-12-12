@@ -22,12 +22,18 @@ describe("Autenticación - login", () => {
 
 it("inicia sesión como administrador y entra al dashboard", () => {
   const email = Cypress.expose("adminEmail");
+  cy.intercept("POST", "**/auth/login").as("login");
 
   cy.env(["adminPassword"]).then(({ adminPassword }) => {
     cy.campo("login-correo").type(email);
     cy.campo("login-password").type(adminPassword, { log: false });
     cy.el("login-submit").click();
+
+    cy.wait("@login", { timeout: 30000 })
+      .its("response.statusCode")
+      .should("eq", 200);
     cy.url().should("include", "/admin/dashboard");
   });
 });
 });
+
